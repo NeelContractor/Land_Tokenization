@@ -1,0 +1,690 @@
+{
+  "address": "eRBNT7BYtUy7XECVr3QZ1CfDR8YvEUTb7TA8XdDBK8u",
+  "metadata": {
+    "name": "land_tokenization",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Created with Anchor"
+  },
+  "instructions": [
+    {
+      "name": "deactivate_land",
+      "discriminator": [
+        141,
+        85,
+        138,
+        172,
+        32,
+        195,
+        53,
+        178
+      ],
+      "accounts": [
+        {
+          "name": "land_token",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  97,
+                  110,
+                  100,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "land_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "owner",
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "_land_id",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "initialize_land_registry",
+      "discriminator": [
+        209,
+        13,
+        49,
+        91,
+        57,
+        123,
+        59,
+        133
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "land_registry",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  97,
+                  110,
+                  100,
+                  95,
+                  114,
+                  101,
+                  103,
+                  105,
+                  115,
+                  116,
+                  114,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "tokenize_land",
+      "discriminator": [
+        60,
+        33,
+        58,
+        247,
+        155,
+        248,
+        116,
+        49
+      ],
+      "accounts": [
+        {
+          "name": "land_registry",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  97,
+                  110,
+                  100,
+                  95,
+                  114,
+                  101,
+                  103,
+                  105,
+                  115,
+                  116,
+                  114,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "land_token",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  97,
+                  110,
+                  100,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "land_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "owner"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "metadata",
+          "writable": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "owner",
+          "writable": true
+        },
+        {
+          "name": "rent",
+          "address": "SysvarRent111111111111111111111111111111111"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "token_metadata_program",
+          "address": "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s"
+        }
+      ],
+      "args": [
+        {
+          "name": "land_id",
+          "type": "u64"
+        },
+        {
+          "name": "coordinates",
+          "type": {
+            "defined": {
+              "name": "LandCoordinates"
+            }
+          }
+        },
+        {
+          "name": "area",
+          "type": "u64"
+        },
+        {
+          "name": "land_type",
+          "type": {
+            "defined": {
+              "name": "LandType"
+            }
+          }
+        },
+        {
+          "name": "legal_description",
+          "type": "string"
+        },
+        {
+          "name": "valuation",
+          "type": "u64"
+        },
+        {
+          "name": "uri",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "symbol",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "transfer_land",
+      "discriminator": [
+        83,
+        16,
+        230,
+        202,
+        65,
+        32,
+        41,
+        73
+      ],
+      "accounts": [
+        {
+          "name": "current_owner",
+          "signer": true
+        },
+        {
+          "name": "land_token",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  97,
+                  110,
+                  100,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "land_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "new_owner"
+        }
+      ],
+      "args": [
+        {
+          "name": "_land_id",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "update_valuation",
+      "discriminator": [
+        105,
+        81,
+        196,
+        143,
+        225,
+        180,
+        74,
+        180
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "land_token",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  97,
+                  110,
+                  100,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "land_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "land_registry",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  97,
+                  110,
+                  100,
+                  95,
+                  114,
+                  101,
+                  103,
+                  105,
+                  115,
+                  116,
+                  114,
+                  121
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "_land_id",
+          "type": "u64"
+        },
+        {
+          "name": "new_valuation",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "LandRegistry",
+      "discriminator": [
+        170,
+        242,
+        125,
+        165,
+        204,
+        80,
+        171,
+        20
+      ]
+    },
+    {
+      "name": "LandToken",
+      "discriminator": [
+        191,
+        160,
+        68,
+        89,
+        59,
+        251,
+        216,
+        51
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "UnauthorizedOwner",
+      "msg": "Unauthoried Owner"
+    },
+    {
+      "code": 6001,
+      "name": "UnauthorizedAuthority",
+      "msg": "Unauthoried Authority"
+    },
+    {
+      "code": 6002,
+      "name": "InactiveLandToken",
+      "msg": "Land token is not active"
+    }
+  ],
+  "types": [
+    {
+      "name": "CoordinatePoint",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "lat",
+            "type": "f64"
+          },
+          {
+            "name": "lng",
+            "type": "f64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LandCoordinates",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "latitude",
+            "type": "f64"
+          },
+          {
+            "name": "longitude",
+            "type": "f64"
+          },
+          {
+            "name": "boundary_points",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "CoordinatePoint"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "LandRegistry",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "total_lands",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LandToken",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "land_id",
+            "type": "u64"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "coordinates",
+            "type": {
+              "defined": {
+                "name": "LandCoordinates"
+              }
+            }
+          },
+          {
+            "name": "area",
+            "type": "u64"
+          },
+          {
+            "name": "land_type",
+            "type": {
+              "defined": {
+                "name": "LandType"
+              }
+            }
+          },
+          {
+            "name": "legal_description",
+            "type": "string"
+          },
+          {
+            "name": "valuation",
+            "type": "u64"
+          },
+          {
+            "name": "is_active",
+            "type": "bool"
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LandType",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Residential"
+          },
+          {
+            "name": "Commercial"
+          },
+          {
+            "name": "Industrial"
+          },
+          {
+            "name": "Agricultural"
+          },
+          {
+            "name": "Forest"
+          },
+          {
+            "name": "Water"
+          },
+          {
+            "name": "Other"
+          }
+        ]
+      }
+    }
+  ]
+}

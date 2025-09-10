@@ -1,0 +1,1 @@
+/Users/neelcontractor/Documents/land_tokenization/anchor/target/sbpf-solana-solana/release/libland_tokenization.rlib: /Users/neelcontractor/Documents/land_tokenization/anchor/programs/land_tokenization/src/lib.rs

@@ -373,6 +373,7 @@ export type LandTokenization = {
       "accounts": [
         {
           "name": "currentOwner",
+          "writable": true,
           "signer": true
         },
         {
@@ -403,7 +404,203 @@ export type LandTokenization = {
           }
         },
         {
+          "name": "mint",
+          "writable": true
+        },
+        {
+          "name": "currentOwnerTokenAccount",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "currentOwner"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "newOwnerTokenAccount",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "newOwner"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
           "name": "newOwner"
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "associatedTokenProgram",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
         }
       ],
       "args": [
@@ -527,17 +724,37 @@ export type LandTokenization = {
     {
       "code": 6000,
       "name": "unauthorizedOwner",
-      "msg": "Unauthoried Owner"
+      "msg": "Unauthorized Owner"
     },
     {
       "code": 6001,
       "name": "unauthorizedAuthority",
-      "msg": "Unauthoried Authority"
+      "msg": "Unauthorized Authority"
     },
     {
       "code": 6002,
       "name": "inactiveLandToken",
       "msg": "Land token is not active"
+    },
+    {
+      "code": 6003,
+      "name": "invalidArea",
+      "msg": "Invalid area value"
+    },
+    {
+      "code": 6004,
+      "name": "invalidValuation",
+      "msg": "Invalid valuation value"
+    },
+    {
+      "code": 6005,
+      "name": "invalidLegalDescription",
+      "msg": "Invalid legal description"
+    },
+    {
+      "code": 6006,
+      "name": "invalidUri",
+      "msg": "Invalid URI"
     }
   ],
   "types": [

@@ -28,6 +28,7 @@ describe("Land Tokenization", () => {
   let landOwner: Keypair;
   let newOwner: Keypair;
   let payer: Keypair;
+  let mintKeypair: Keypair;
 
   // Program derived addresses
   let landRegistryPda: PublicKey;
@@ -64,6 +65,7 @@ describe("Land Tokenization", () => {
     landOwner = Keypair.generate();
     newOwner = Keypair.generate();
     payer = Keypair.generate();
+    mintKeypair = Keypair.generate();
 
     // Airdrop SOL to test accounts
     await Promise.all([
@@ -118,13 +120,13 @@ describe("Land Tokenization", () => {
   describe("Tokenize Land", () => {
     let landTokenPda: PublicKey;
     let landTokenBump: number;
-    let mintKeypair: Keypair;
+    // let mintKeypair: Keypair;
     let tokenAccount: PublicKey;
     let metadataAccount: PublicKey;
 
     beforeAll(async () => {
       // Generate mint keypair
-      mintKeypair = Keypair.generate();
+      // mintKeypair = Keypair.generate();
 
       // Derive land token PDA
       [landTokenPda, landTokenBump] = PublicKey.findProgramAddressSync(
@@ -273,11 +275,24 @@ describe("Land Tokenization", () => {
 
   describe("Transfer Land", () => {
     let landTokenPda: PublicKey;
+    let currentOwnerTokenAccount: PublicKey;
+    let newOwnerTokenAccount: PublicKey;
 
     beforeAll(async () => {
       [landTokenPda] = PublicKey.findProgramAddressSync(
         [Buffer.from("land_token"), LAND_ID.toArrayLike(Buffer, "le", 8)],
         program.programId
+      );
+
+      // Get token accounts for both current and new owner
+      currentOwnerTokenAccount = await getAssociatedTokenAddress(
+        mintKeypair.publicKey,
+        landOwner.publicKey
+      );
+
+      newOwnerTokenAccount = await getAssociatedTokenAddress(
+        mintKeypair.publicKey,
+        newOwner.publicKey
       );
     });
 
@@ -288,18 +303,35 @@ describe("Land Tokenization", () => {
           .accountsStrict({
             currentOwner: landOwner.publicKey,
             landToken: landTokenPda,
+            mint: mintKeypair.publicKey,
+            currentOwnerTokenAccount: currentOwnerTokenAccount,
+            newOwnerTokenAccount: newOwnerTokenAccount,
             newOwner: newOwner.publicKey,
+            tokenProgram: TOKEN_PROGRAM_ID,
+            associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
+            systemProgram: SystemProgram.programId,
           })
           .signers([landOwner])
           .rpc();
 
         console.log("Transfer land transaction signature:", tx);
 
-        // Verify the ownership was transferred
+        // Verify the ownership was transferred in the land token
         const landToken = await program.account.landToken.fetch(landTokenPda);
         expect(landToken.owner.toString()).toEqual(
           newOwner.publicKey.toString()
         );
+
+        // Verify the SPL token was transferred
+        const currentOwnerBalance = await connection.getTokenAccountBalance(
+          currentOwnerTokenAccount
+        );
+        const newOwnerBalance = await connection.getTokenAccountBalance(
+          newOwnerTokenAccount
+        );
+
+        expect(currentOwnerBalance.value.amount).toEqual("0");
+        expect(newOwnerBalance.value.amount).toEqual("1");
       } catch (error) {
         console.error("Error transferring land:", error);
         throw error;
@@ -308,12 +340,23 @@ describe("Land Tokenization", () => {
 
     it("Should fail to transfer land with unauthorized owner", async () => {
       try {
+        const unauthorizedTokenAccount = await getAssociatedTokenAddress(
+          mintKeypair.publicKey,
+          authority.publicKey
+        );
+
         await program.methods
           .transferLand(LAND_ID)
           .accountsStrict({
             currentOwner: landOwner.publicKey, // Wrong owner (already transferred)
             landToken: landTokenPda,
+            mint: mintKeypair.publicKey,
+            currentOwnerTokenAccount: currentOwnerTokenAccount,
+            newOwnerTokenAccount: unauthorizedTokenAccount,
             newOwner: authority.publicKey,
+            tokenProgram: TOKEN_PROGRAM_ID,
+            associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
+            systemProgram: SystemProgram.programId,
           })
           .signers([landOwner])
           .rpc();

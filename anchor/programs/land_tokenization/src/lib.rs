@@ -9,7 +9,7 @@ use anchor_spl::{
         mpl_token_metadata::types::DataV2, CreateMetadataAccountsV3,
         Metadata
     },
-    token::{mint_to, Mint, MintTo, Token, TokenAccount},
+    token::{mint_to, Mint, MintTo, Token, TokenAccount, transfer, Transfer},
 };
 
 declare_id!("eRBNT7BYtUy7XECVr3QZ1CfDR8YvEUTb7TA8XdDBK8u");
@@ -39,6 +39,11 @@ pub mod land_tokenization {
         name: String, 
         symbol: String
     ) -> Result<()> {
+        require!(area > 0, ErrorCode::InvalidArea);
+        require!(valuation > 0, ErrorCode::InvalidValuation);
+        require!(!legal_description.is_empty(), ErrorCode::InvalidLegalDescription);
+        require!(!uri.is_empty(), ErrorCode::InvalidUri);
+
         let land_registry = &mut ctx.accounts.land_registry;
         let land_token = &mut ctx.accounts.land_token;
 
@@ -106,6 +111,18 @@ pub mod land_tokenization {
         let land_token = &mut ctx.accounts.land_token;
 
         require!(land_token.owner == ctx.accounts.current_owner.key(), ErrorCode::UnauthorizedOwner);
+        require!(land_token.is_active, ErrorCode::InactiveLandToken);
+
+        // Transfer the actual SPL token
+        let cpi_accounts = Transfer {
+            from: ctx.accounts.current_owner_token_account.to_account_info(),
+            to: ctx.accounts.new_owner_token_account.to_account_info(),
+            authority: ctx.accounts.current_owner.to_account_info(),
+        };
+
+        let cpi_program = ctx.accounts.token_program.to_account_info();
+        let cpi_ctx = CpiContext::new(cpi_program, cpi_accounts);
+        transfer(cpi_ctx, 1)?;
 
         land_token.owner = ctx.accounts.new_owner.key();
 
@@ -114,6 +131,10 @@ pub mod land_tokenization {
 
     pub fn update_valuation(ctx: Context<UpdateValuation>, _land_id: u64, new_valuation: u64) -> Result<()> {
         let land_token = &mut ctx.accounts.land_token;
+
+        require!(land_token.is_active, ErrorCode::InactiveLandToken);
+        require!(new_valuation > 0, ErrorCode::InvalidValuation);
+
         land_token.valuation = new_valuation;
 
         Ok(())
@@ -123,6 +144,7 @@ pub mod land_tokenization {
         let land_token = &mut ctx.accounts.land_token;
 
         require!(land_token.owner == ctx.accounts.owner.key(), ErrorCode::UnauthorizedOwner);
+        require!(land_token.is_active, ErrorCode::InactiveLandToken);
 
         land_token.is_active = false;
 
@@ -204,6 +226,7 @@ pub struct TokenizeLand<'info> {
 #[derive(Accounts)]
 #[instruction(land_id: u64)]
 pub struct TransferLand<'info> {
+    #[account(mut)]
     pub current_owner: Signer<'info>,
 
     #[account(
@@ -213,8 +236,33 @@ pub struct TransferLand<'info> {
     )]
     pub land_token: Account<'info, LandToken>,
 
+    #[account(
+        mut,
+        constraint = mint.key() == land_token.mint
+    )]
+    pub mint: Account<'info, Mint>,
+
+    #[account(
+        mut,
+        associated_token::mint = mint,
+        associated_token::authority = current_owner,
+    )]
+    pub current_owner_token_account: Account<'info, TokenAccount>,
+
+    #[account(
+        init_if_needed,
+        payer = current_owner,
+        associated_token::mint = mint,
+        associated_token::authority = new_owner,
+    )]
+    pub new_owner_token_account: Account<'info, TokenAccount>,
+
     /// CHECK: This account will be the new owner
     pub new_owner: UncheckedAccount<'info>,
+
+    pub token_program: Program<'info, Token>,
+    pub associated_token_program: Program<'info, AssociatedToken>,
+    pub system_program: Program<'info, System>,
 }
 
 #[derive(Accounts)]
@@ -303,10 +351,18 @@ pub enum LandType {
 
 #[error_code]
 pub enum ErrorCode {
-    #[msg("Unauthoried Owner")]
+    #[msg("Unauthorized Owner")]
     UnauthorizedOwner,
-    #[msg("Unauthoried Authority")]
+    #[msg("Unauthorized Authority")]
     UnauthorizedAuthority,
     #[msg("Land token is not active")]
     InactiveLandToken,
+    #[msg("Invalid area value")]
+    InvalidArea,
+    #[msg("Invalid valuation value")]
+    InvalidValuation,
+    #[msg("Invalid legal description")]
+    InvalidLegalDescription,
+    #[msg("Invalid URI")]
+    InvalidUri,
 }

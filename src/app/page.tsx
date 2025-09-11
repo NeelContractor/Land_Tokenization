@@ -1,5 +1,7 @@
-import { DashboardFeature } from '@/components/dashboard/dashboard-feature'
+import HomePage from '@/components/land_tokenization/HomePage'
+import LandTokenization from '@/components/land_tokenization/LandTokenization'
 
 export default function Home() {
-  return <DashboardFeature />
+  return <HomePage />
+  // return <LandTokenization />
 }

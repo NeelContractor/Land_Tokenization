@@ -1,6 +1,8 @@
 "use client"
 import { useState, useEffect } from "react";
 import { LandPlot, ArrowRight, TrendingUp, Shield, Globe, Zap } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Button } from "../ui/button";
 
 interface FeatureCardProps {
   title: string;
@@ -57,6 +59,7 @@ const StatCard: React.FC<StatCardProps> = ({ label, value, trend }) => (
 export default function HomePage() {
   const [activeFeature, setActiveFeature] = useState(0);
   const [mounted, setMounted] = useState(false);
+  const router = useRouter();
 
   const features = [
     {
@@ -120,10 +123,15 @@ export default function HomePage() {
         </h1>
 
         <div className="flex justify-center py-12">
-          <button className="group bg-[#1d1d1d] text-[#e5e4e0] px-10 py-5 rounded-xl text-base uppercase tracking-wide hover:bg-black transition-all duration-300 flex items-center gap-3 hover:gap-4">
+          <Button 
+            className="group bg-[#1d1d1d] text-[#e5e4e0] px-12 py-8 rounded-xl text-base uppercase tracking-wide hover:bg-black transition-all duration-300 flex items-center gap-3 hover:gap-4"
+            onClick={() => {
+              router.push("/home")
+            }}
+          >
             Start Investing
             <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-          </button>
+          </Button>
         </div>
 
         <div className="max-w-4xl mx-auto">

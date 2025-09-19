@@ -12,21 +12,21 @@ import { toast } from 'sonner'
 import BN from 'bn.js'
 import { ASSOCIATED_TOKEN_PROGRAM_ID, getAssociatedTokenAddress, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 
-type LandType = 
-  { residential: {} } |
-  { commercial: {} } |
-  { industrial: {} } |
-  { agricultural: {} } |
-  { forest: {} } |
-  { water: {} } |
-  { other: {} };
+export type LandType = 
+  | { residential: {} }
+  | { commercial: {} }
+  | { industrial: {} }
+  | { agricultural: {} }
+  | { forest: {} }
+  | { water: {} }
+  | { other: {} };
 
-interface CoordinatePoint {
+export interface CoordinatePoint {
   lat: number,
   lng: number,
 }
 
-interface LandCoordinates {
+export interface LandCoordinates {
   latitude: number,
   longitude: number,
   boundaryPoints: CoordinatePoint[],
@@ -47,7 +47,7 @@ interface TokenizeLandArgs {
   tokenName: string,
   tokenSymbol: string,
   ownerPubKey: PublicKey,
-  payerKeypair: Keypair,
+  // payerPubkey: PublicKey
 }
 
 interface TransferLandArgs {
@@ -135,7 +135,7 @@ export function useLandTokenizationProgram() {
       tokenName, 
       tokenSymbol,
       ownerPubKey,
-      payerKeypair
+      // payerPubkey
     }) => {
       // Derive PDAs
       const [landRegistryPda] = PublicKey.findProgramAddressSync(
@@ -185,7 +185,7 @@ export function useLandTokenizationProgram() {
           mint: mintKeypair.publicKey,
           tokenAccount: tokenAccount,
           metadata: metadataAccount,
-          payer: payerKeypair.publicKey,
+          // payer: payerPubkey,
           owner: ownerPubKey,
           rent: SYSVAR_RENT_PUBKEY,
           systemProgram: SystemProgram.programId,
@@ -193,7 +193,7 @@ export function useLandTokenizationProgram() {
           associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
           tokenMetadataProgram: TOKEN_METADATA_PROGRAM_ID,
         })
-        .signers([payerKeypair, mintKeypair])
+        .signers([mintKeypair])
         .rpc()
     },
     onSuccess: async (signature) => {
@@ -262,6 +262,7 @@ export function useLandTokenizationProgram() {
         [Buffer.from("land_registry")],
         program.programId
       );
+
 
       const [landTokenPda] = PublicKey.findProgramAddressSync(
         [Buffer.from("land_token"), landId.toArrayLike(Buffer, "le", 8)],

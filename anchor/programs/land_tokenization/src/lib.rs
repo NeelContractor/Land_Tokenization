@@ -89,7 +89,7 @@ pub mod land_tokenization {
         let metadata_ctx = CpiContext::new_with_signer(
             ctx.accounts.token_metadata_program.to_account_info(), 
             CreateMetadataAccountsV3 {
-                payer: ctx.accounts.payer.to_account_info(),
+                payer: ctx.accounts.owner.to_account_info(),
                 mint: ctx.accounts.mint.to_account_info(),
                 metadata: ctx.accounts.metadata.to_account_info(),
                 mint_authority: land_registry.to_account_info(),
@@ -181,7 +181,7 @@ pub struct TokenizeLand<'info> {
 
     #[account(
         init,
-        payer = payer,
+        payer = owner,
         space = 8 + LandToken::INIT_SPACE,
         seeds = [b"land_token", land_id.to_le_bytes().as_ref()],
         bump
@@ -190,7 +190,7 @@ pub struct TokenizeLand<'info> {
 
     #[account(
         init,
-        payer = payer,
+        payer = owner,
         mint::decimals = 0,
         mint::authority = land_registry,
         mint::freeze_authority = land_registry,
@@ -199,7 +199,7 @@ pub struct TokenizeLand<'info> {
 
     #[account(
         init,
-        payer = payer,
+        payer = owner,
         associated_token::mint = mint,
         associated_token::authority = owner,
     )]
@@ -210,11 +210,7 @@ pub struct TokenizeLand<'info> {
     pub metadata: UncheckedAccount<'info>,
 
     #[account(mut)]
-    pub payer: Signer<'info>,
-
-    /// CHECK: This account will own the land token
-    #[account(mut)]
-    pub owner: UncheckedAccount<'info>,
+    pub owner: Signer<'info>,
 
     pub rent: Sysvar<'info, Rent>,
     pub system_program: Program<'info, System>,

@@ -7,6 +7,10 @@ import BN from 'bn.js'
 import { useLandTokenizationProgram, useLandRegistry, useLandTokenById } from './land-data-access'
 import { WalletButton } from '../solana/solana-provider'
 import { Input } from '../ui/input'
+import { Button } from '../ui/button'
+import { Textarea } from '../ui/textarea'
+import { Label } from '../ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
 
 type LandType = 
   { residential: {} } |
@@ -121,8 +125,10 @@ export default function LandTokenization() {
       }
 
       const landType: LandType = { [tokenizeForm.landType]: {} } as LandType
-      const ownerPubKey = tokenizeForm.ownerAddress ? 
-        new PublicKey(tokenizeForm.ownerAddress) : publicKey
+      // const ownerPubKey = tokenizeForm.ownerAddress ? 
+      //   new PublicKey(tokenizeForm.ownerAddress) : publicKey
+
+      const ownerKeypair = Keypair.generate();
 
       await tokenizeLandHandler.mutateAsync({
         landId: new BN(tokenizeForm.landId),
@@ -134,8 +140,8 @@ export default function LandTokenization() {
         metadataUri: tokenizeForm.metadataUri,
         tokenName: tokenizeForm.tokenName,
         tokenSymbol: tokenizeForm.tokenSymbol,
-        ownerPubKey,
-        payerKeypair: Keypair.generate() // In practice, this should be handled by wallet
+        ownerKeypair: ownerKeypair,
+        payerPubkey: publicKey // In practice, this should be handled by wallet
       })
 
       // Reset form
@@ -289,13 +295,13 @@ export default function LandTokenization() {
           ) : (
             <div className="text-center">
               <p className="text-red-600 mb-4">Registry not initialized</p>
-              <button
+              <Button
                 onClick={handleInitializeRegistry}
                 disabled={initializingRegistry}
                 className="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg disabled:opacity-50"
               >
                 {initializingRegistry ? 'Initializing...' : 'Initialize Registry'}
-              </button>
+              </Button>
             </div>
           )}
         </div>
@@ -309,7 +315,7 @@ export default function LandTokenization() {
               { key: 'transfer', label: 'Transfer Land' },
               { key: 'manage', label: 'Manage Land' }
             ].map((tab) => (
-              <button
+              <Button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key as any)}
                 className={`px-6 py-4 text-sm font-medium border-b-2 ${
@@ -319,7 +325,7 @@ export default function LandTokenization() {
                 }`}
               >
                 {tab.label}
-              </button>
+              </Button>
             ))}
           </div>
 
@@ -329,9 +335,9 @@ export default function LandTokenization() {
                 <h2 className="text-xl font-semibold mb-4 text-black">View Land Token</h2>
                 <div className="max-w-md">
                   <div className="mb-4">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <Label className="block text-sm font-medium text-gray-700 mb-2">
                       Land ID
-                    </label>
+                    </Label>
                     <Input
                       type="number"
                       value={viewLandId}
@@ -369,9 +375,9 @@ export default function LandTokenization() {
                 <form onSubmit={handleTokenizeLand} className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <Label className="block text-sm font-medium text-gray-700 mb-2">
                         Land ID
-                      </label>
+                      </Label>
                       <Input
                         type="number"
                         required
@@ -381,10 +387,10 @@ export default function LandTokenization() {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <Label className="block text-sm font-medium text-gray-700 mb-2">
                         Land Type
-                      </label>
-                      <select
+                      </Label>
+                      {/* <select
                         value={tokenizeForm.landType}
                         onChange={(e) => setTokenizeForm(prev => ({ ...prev, landType: e.target.value as keyof typeof landTypeOptions }))}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -392,15 +398,35 @@ export default function LandTokenization() {
                         {Object.entries(landTypeOptions).map(([key, label]) => (
                           <option key={key} value={key}>{label}</option>
                         ))}
-                      </select>
+                      </select> */}
+                      <Select
+                        value={tokenizeForm.landType}
+                        onValueChange={(val) =>
+                          setTokenizeForm((prev) => ({
+                            ...prev,
+                            landType: val as keyof typeof landTypeOptions,
+                          }))
+                        }
+                      >
+                        <SelectTrigger className="w-full px-3 py-2">
+                          <SelectValue placeholder="Select land type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {Object.entries(landTypeOptions).map(([key, label]) => (
+                            <SelectItem key={key} value={key}>
+                              {label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <Label className="block text-sm font-medium text-gray-700 mb-2">
                         Latitude
-                      </label>
+                      </Label>
                       <Input
                         type="number"
                         step="any"
@@ -411,9 +437,9 @@ export default function LandTokenization() {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <Label className="block text-sm font-medium text-gray-700 mb-2">
                         Longitude
-                      </label>
+                      </Label>
                       <Input
                         type="number"
                         step="any"
@@ -426,9 +452,9 @@ export default function LandTokenization() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <Label className="block text-sm font-medium text-gray-700 mb-2">
                       Boundary Points
-                    </label>
+                    </Label>
                     {tokenizeForm.boundaryPoints.map((point, index) => (
                       <div key={index} className="flex items-center gap-2 mb-2">
                         <Input
@@ -447,29 +473,29 @@ export default function LandTokenization() {
                           onChange={(e) => updateBoundaryPoint(index, 'lng', e.target.value)}
                           className="flex-1 px-3 py-2 border text-black border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                         />
-                        <button
+                        <Button
                           type="button"
                           onClick={() => removeBoundaryPoint(index)}
                           className="px-3 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600"
                         >
                           Remove
-                        </button>
+                        </Button>
                       </div>
                     ))}
-                    <button
+                    <Button
                       type="button"
                       onClick={addBoundaryPoint}
                       className="text-blue-500 hover:text-blue-600 text-sm"
                     >
                       + Add Boundary Point
-                    </button>
+                    </Button>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <Label className="block text-sm font-medium text-gray-700 mb-2">
                         Area (sq meters)
-                      </label>
+                      </Label>
                       <Input
                         type="number"
                         required
@@ -479,9 +505,9 @@ export default function LandTokenization() {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <Label className="block text-sm font-medium text-gray-700 mb-2">
                         Valuation (SOL)
-                      </label>
+                      </Label>
                       <Input
                         type="number"
                         step="0.01"
@@ -494,10 +520,10 @@ export default function LandTokenization() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <Label className="block text-sm font-medium text-gray-700 mb-2">
                       Legal Description
-                    </label>
-                    <textarea
+                    </Label>
+                    <Textarea
                       required
                       value={tokenizeForm.legalDescription}
                       onChange={(e) => setTokenizeForm(prev => ({ ...prev, legalDescription: e.target.value }))}
@@ -508,9 +534,9 @@ export default function LandTokenization() {
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <Label className="block text-sm font-medium text-gray-700 mb-2">
                         Token Name
-                      </label>
+                      </Label>
                       <Input
                         type="text"
                         required
@@ -520,9 +546,9 @@ export default function LandTokenization() {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <Label className="block text-sm font-medium text-gray-700 mb-2">
                         Token Symbol
-                      </label>
+                      </Label>
                       <Input
                         type="text"
                         required
@@ -532,9 +558,9 @@ export default function LandTokenization() {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <Label className="block text-sm font-medium text-gray-700 mb-2">
                         Metadata URI
-                      </label>
+                      </Label>
                       <Input
                         type="url"
                         required
@@ -546,9 +572,9 @@ export default function LandTokenization() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <Label className="block text-sm font-medium text-gray-700 mb-2">
                       Owner Address (optional - defaults to your wallet)
-                    </label>
+                    </Label>
                     <Input
                       type="text"
                       value={tokenizeForm.ownerAddress}
@@ -558,13 +584,13 @@ export default function LandTokenization() {
                     />
                   </div>
 
-                  <button
+                  <Button
                     type="submit"
                     disabled={tokenizeLandHandler.isPending}
                     className="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg disabled:opacity-50"
                   >
                     {tokenizeLandHandler.isPending ? 'Tokenizing...' : 'Tokenize Land'}
-                  </button>
+                  </Button>
                 </form>
               </div>
             )}
@@ -574,9 +600,9 @@ export default function LandTokenization() {
                 <h2 className="text-xl font-semibold mb-4 text-black">Transfer Land Ownership</h2>
                 <form onSubmit={handleTransferLand} className="space-y-4 max-w-md">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <Label className="block text-sm font-medium text-gray-700 mb-2">
                       Land ID
-                    </label>
+                    </Label>
                     <Input
                       type="number"
                       required
@@ -586,9 +612,9 @@ export default function LandTokenization() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <Label className="block text-sm font-medium text-gray-700 mb-2">
                       New Owner Address
-                    </label>
+                    </Label>
                     <Input
                       type="text"
                       required
@@ -597,13 +623,13 @@ export default function LandTokenization() {
                       className="w-full px-3 py-2 border text-black border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
-                  <button
+                  <Button
                     type="submit"
                     disabled={transferLandHandler.isPending}
                     className="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-lg disabled:opacity-50"
                   >
                     {transferLandHandler.isPending ? 'Transferring...' : 'Transfer Land'}
-                  </button>
+                  </Button>
                 </form>
               </div>
             )}
@@ -614,9 +640,9 @@ export default function LandTokenization() {
                   <h2 className="text-xl font-semibold mb-4 text-black">Update Land Valuation</h2>
                   <form onSubmit={handleUpdateValuation} className="space-y-4 max-w-md">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <Label className="block text-sm font-medium text-gray-700 mb-2">
                         Land ID
-                      </label>
+                      </Label>
                       <Input
                         type="number"
                         required
@@ -626,9 +652,9 @@ export default function LandTokenization() {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <Label className="block text-sm font-medium text-gray-700 mb-2">
                         New Valuation (SOL)
-                      </label>
+                      </Label>
                       <Input
                         type="number"
                         step="0.01"
@@ -638,13 +664,13 @@ export default function LandTokenization() {
                         className="w-full px-3 py-2 border text-black border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
-                    <button
+                    <Button
                       type="submit"
                       disabled={updateValuationHandler.isPending}
                       className="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-2 rounded-lg disabled:opacity-50"
                     >
                       {updateValuationHandler.isPending ? 'Updating...' : 'Update Valuation'}
-                    </button>
+                    </Button>
                   </form>
                 </div>
 
@@ -652,9 +678,9 @@ export default function LandTokenization() {
                   <h2 className="text-xl font-semibold mb-4 text-black">Deactivate Land Token</h2>
                   <form onSubmit={handleDeactivateLand} className="space-y-4 max-w-md">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <Label className="block text-sm font-medium text-gray-700 mb-2">
                         Land ID
-                      </label>
+                      </Label>
                       <Input
                         type="number"
                         required
@@ -663,13 +689,13 @@ export default function LandTokenization() {
                         className="w-full px-3 py-2 border text-black border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
-                    <button
+                    <Button
                       type="submit"
                       disabled={deactivateLandHandler.isPending}
                       className="bg-red-500 hover:bg-red-600 text-white px-6 py-2 rounded-lg disabled:opacity-50"
                     >
                       {deactivateLandHandler.isPending ? 'Deactivating...' : 'Deactivate Land'}
-                    </button>
+                    </Button>
                   </form>
                 </div>
               </div>

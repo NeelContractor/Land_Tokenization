@@ -3,6 +3,8 @@ import './globals.css'
 import { AppProviders } from '@/components/app-providers'
 import { AppLayout } from '@/components/app-layout'
 import React from 'react'
+import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
+import { AppSidebar } from '@/components/land_tokenization/app-sidebar'
 
 export const metadata: Metadata = {
   title: 'Land Tokenization',
@@ -12,10 +14,16 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`antialiased`}>
+      <body className={`antialiased bg-white text-black`}>
+        <SidebarProvider defaultOpen={false}>
+        <AppSidebar />
         <AppProviders>
-          <AppLayout >{children}</AppLayout>
+          <AppLayout >
+          <SidebarTrigger />
+            {children}
+          </AppLayout>
         </AppProviders>
+        </SidebarProvider>
       </body>
     </html>
   )

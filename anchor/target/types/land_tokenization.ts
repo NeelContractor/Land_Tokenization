@@ -282,13 +282,9 @@ export type LandTokenization = {
           "writable": true
         },
         {
-          "name": "payer",
+          "name": "owner",
           "writable": true,
           "signer": true
-        },
-        {
-          "name": "owner",
-          "writable": true
         },
         {
           "name": "rent",

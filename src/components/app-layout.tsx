@@ -12,8 +12,8 @@ export function AppLayout({
   children: React.ReactNode
 }) {
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-      <div className="flex flex-col min-h-screen">
+    <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
+      <div className="flex flex-col min-h-screen w-full">
         <main className="">
           <ClusterChecker>
             <AccountChecker />

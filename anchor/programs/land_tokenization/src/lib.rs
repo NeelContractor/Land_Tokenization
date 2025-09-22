@@ -134,6 +134,9 @@ pub mod land_tokenization {
 
         require!(land_token.is_active, ErrorCode::InactiveLandToken);
         require!(new_valuation > 0, ErrorCode::InvalidValuation);
+        
+        // Only the land owner can update their own valuation
+        require!(land_token.owner == ctx.accounts.owner.key(), ErrorCode::UnauthorizedOwner);
 
         land_token.valuation = new_valuation;
 
@@ -264,7 +267,7 @@ pub struct TransferLand<'info> {
 #[derive(Accounts)]
 #[instruction(land_id: u64)]
 pub struct UpdateValuation<'info> {
-    pub authority: Signer<'info>,
+    pub owner: Signer<'info>,
 
     #[account(
         mut,
@@ -276,7 +279,6 @@ pub struct UpdateValuation<'info> {
     #[account(
         seeds = [b"land_registry"],
         bump = land_registry.bump,
-        constraint = land_registry.authority == authority.key() @ ErrorCode::UnauthorizedAuthority
     )]
     pub land_registry: Account<'info, LandRegistry>,
 }

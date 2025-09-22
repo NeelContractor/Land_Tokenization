@@ -2,128 +2,125 @@
 import React, { useState } from 'react';
 import { MapPin, Calendar, User, Coins, Filter, Search, Grid, List } from 'lucide-react';
 
-import { LandCoordinates, LandType, useLandTokenizationProgram } from "@/components/land_tokenization/land-data-access";
+import { useLandTokenizationProgram } from "@/components/land_tokenization/land-data-access";
 import { WalletButton } from "@/components/solana/solana-provider";
-import { PublicKey } from "@solana/web3.js";
-import BN from "bn.js";
-import { useWallet } from '@solana/wallet-adapter-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 // Mock data to simulate the land tokens
-const mockLandTokens = [
-  {
-    land_id: { toNumber: () => 1 },
-    owner: { toBase58: () => 'ABC123...XYZ789' },
-    mint: { toBase58: () => 'DEF456...UVW012' },
-    coordinates: { 
-      latitude: 40.7128,
-      longitude: -74.0060,
-      boundary_points: [
-        { lat: 40.7128, lng: -74.0060 },
-        { lat: 40.7130, lng: -74.0058 },
-        { lat: 40.7130, lng: -74.0062 },
-        { lat: 40.7128, lng: -74.0064 }
-      ]
-    },
-    area: { toNumber: () => 5000 },
-    land_type: 'Residential',
-    legal_description: 'Prime residential lot in downtown Manhattan with excellent access to transportation and amenities.',
-    valuation: { toNumber: () => 2500000 },
-    is_active: true,
-    created_at: { toNumber: () => 1640995200 },
-    bump: 254
-  },
-  {
-    land_id: { toNumber: () => 2 },
-    owner: { toBase58: () => 'GHI789...MNO345' },
-    mint: { toBase58: () => 'PQR678...STU901' },
-    coordinates: { 
-      latitude: 34.0522,
-      longitude: -118.2437,
-      boundary_points: [
-        { lat: 34.0522, lng: -118.2437 },
-        { lat: 34.0524, lng: -118.2435 },
-        { lat: 34.0524, lng: -118.2439 },
-        { lat: 34.0522, lng: -118.2441 }
-      ]
-    },
-    area: { toNumber: () => 12000 },
-    land_type: 'Commercial',
-    legal_description: 'Commercial property in Los Angeles business district, perfect for retail or office development.',
-    valuation: { toNumber: () => 4200000 },
-    is_active: true,
-    created_at: { toNumber: () => 1641081600 },
-    bump: 253
-  },
-  {
-    land_id: { toNumber: () => 3 },
-    owner: { toBase58: () => 'VWX012...BCD567' },
-    mint: { toBase58: () => 'EFG234...HIJ890' },
-    coordinates: { 
-      latitude: 41.8781,
-      longitude: -87.6298,
-      boundary_points: [
-        { lat: 41.8781, lng: -87.6298 },
-        { lat: 41.8785, lng: -87.6295 },
-        { lat: 41.8785, lng: -87.6301 },
-        { lat: 41.8781, lng: -87.6304 }
-      ]
-    },
-    area: { toNumber: () => 25000 },
-    land_type: 'Industrial',
-    legal_description: 'Large industrial plot suitable for manufacturing and warehouse operations with rail access.',
-    valuation: { toNumber: () => 1800000 },
-    is_active: true,
-    created_at: { toNumber: () => 1641168000 },
-    bump: 252
-  },
-  {
-    land_id: { toNumber: () => 4 },
-    owner: { toBase58: () => 'KLM345...QRS678' },
-    mint: { toBase58: () => 'TUV901...YZA234' },
-    coordinates: { 
-      latitude: 39.7392,
-      longitude: -104.9903,
-      boundary_points: [
-        { lat: 39.7392, lng: -104.9903 },
-        { lat: 39.7400, lng: -104.9895 },
-        { lat: 39.7400, lng: -104.9911 },
-        { lat: 39.7392, lng: -104.9919 }
-      ]
-    },
-    area: { toNumber: () => 100000 },
-    land_type: 'Agricultural',
-    legal_description: 'Fertile agricultural land with irrigation systems and farming infrastructure in place.',
-    valuation: { toNumber: () => 850000 },
-    is_active: true,
-    created_at: { toNumber: () => 1641254400 },
-    bump: 251
-  },
-  {
-    land_id: { toNumber: () => 5 },
-    owner: { toBase58: () => 'NOP567...TUV890' },
-    mint: { toBase58: () => 'WXY123...CDE456' },
-    coordinates: { 
-      latitude: 47.6062,
-      longitude: -122.3321,
-      boundary_points: [
-        { lat: 47.6062, lng: -122.3321 },
-        { lat: 47.6065, lng: -122.3318 },
-        { lat: 47.6065, lng: -122.3324 },
-        { lat: 47.6062, lng: -122.3327 }
-      ]
-    },
-    area: { toNumber: () => 200000 },
-    land_type: 'Forest',
-    legal_description: 'Protected forest land with sustainable logging rights and conservation easements.',
-    valuation: { toNumber: () => 1200000 },
-    is_active: true,
-    created_at: { toNumber: () => 1641340800 },
-    bump: 250
-  }
-];
+// const mockLandTokens = [
+//   {
+//     land_id: { toNumber: () => 1 },
+//     owner: { toBase58: () => 'ABC123...XYZ789' },
+//     mint: { toBase58: () => 'DEF456...UVW012' },
+//     coordinates: { 
+//       latitude: 40.7128,
+//       longitude: -74.0060,
+//       boundary_points: [
+//         { lat: 40.7128, lng: -74.0060 },
+//         { lat: 40.7130, lng: -74.0058 },
+//         { lat: 40.7130, lng: -74.0062 },
+//         { lat: 40.7128, lng: -74.0064 }
+//       ]
+//     },
+//     area: { toNumber: () => 5000 },
+//     land_type: 'Residential',
+//     legal_description: 'Prime residential lot in downtown Manhattan with excellent access to transportation and amenities.',
+//     valuation: { toNumber: () => 2500000 },
+//     is_active: true,
+//     created_at: { toNumber: () => 1640995200 },
+//     bump: 254
+//   },
+//   {
+//     land_id: { toNumber: () => 2 },
+//     owner: { toBase58: () => 'GHI789...MNO345' },
+//     mint: { toBase58: () => 'PQR678...STU901' },
+//     coordinates: { 
+//       latitude: 34.0522,
+//       longitude: -118.2437,
+//       boundary_points: [
+//         { lat: 34.0522, lng: -118.2437 },
+//         { lat: 34.0524, lng: -118.2435 },
+//         { lat: 34.0524, lng: -118.2439 },
+//         { lat: 34.0522, lng: -118.2441 }
+//       ]
+//     },
+//     area: { toNumber: () => 12000 },
+//     land_type: 'Commercial',
+//     legal_description: 'Commercial property in Los Angeles business district, perfect for retail or office development.',
+//     valuation: { toNumber: () => 4200000 },
+//     is_active: true,
+//     created_at: { toNumber: () => 1641081600 },
+//     bump: 253
+//   },
+//   {
+//     land_id: { toNumber: () => 3 },
+//     owner: { toBase58: () => 'VWX012...BCD567' },
+//     mint: { toBase58: () => 'EFG234...HIJ890' },
+//     coordinates: { 
+//       latitude: 41.8781,
+//       longitude: -87.6298,
+//       boundary_points: [
+//         { lat: 41.8781, lng: -87.6298 },
+//         { lat: 41.8785, lng: -87.6295 },
+//         { lat: 41.8785, lng: -87.6301 },
+//         { lat: 41.8781, lng: -87.6304 }
+//       ]
+//     },
+//     area: { toNumber: () => 25000 },
+//     land_type: 'Industrial',
+//     legal_description: 'Large industrial plot suitable for manufacturing and warehouse operations with rail access.',
+//     valuation: { toNumber: () => 1800000 },
+//     is_active: true,
+//     created_at: { toNumber: () => 1641168000 },
+//     bump: 252
+//   },
+//   {
+//     land_id: { toNumber: () => 4 },
+//     owner: { toBase58: () => 'KLM345...QRS678' },
+//     mint: { toBase58: () => 'TUV901...YZA234' },
+//     coordinates: { 
+//       latitude: 39.7392,
+//       longitude: -104.9903,
+//       boundary_points: [
+//         { lat: 39.7392, lng: -104.9903 },
+//         { lat: 39.7400, lng: -104.9895 },
+//         { lat: 39.7400, lng: -104.9911 },
+//         { lat: 39.7392, lng: -104.9919 }
+//       ]
+//     },
+//     area: { toNumber: () => 100000 },
+//     land_type: 'Agricultural',
+//     legal_description: 'Fertile agricultural land with irrigation systems and farming infrastructure in place.',
+//     valuation: { toNumber: () => 850000 },
+//     is_active: true,
+//     created_at: { toNumber: () => 1641254400 },
+//     bump: 251
+//   },
+//   {
+//     land_id: { toNumber: () => 5 },
+//     owner: { toBase58: () => 'NOP567...TUV890' },
+//     mint: { toBase58: () => 'WXY123...CDE456' },
+//     coordinates: { 
+//       latitude: 47.6062,
+//       longitude: -122.3321,
+//       boundary_points: [
+//         { lat: 47.6062, lng: -122.3321 },
+//         { lat: 47.6065, lng: -122.3318 },
+//         { lat: 47.6065, lng: -122.3324 },
+//         { lat: 47.6062, lng: -122.3327 }
+//       ]
+//     },
+//     area: { toNumber: () => 200000 },
+//     land_type: 'Forest',
+//     legal_description: 'Protected forest land with sustainable logging rights and conservation easements.',
+//     valuation: { toNumber: () => 1200000 },
+//     is_active: true,
+//     created_at: { toNumber: () => 1641340800 },
+//     bump: 250
+//   }
+// ];
 
 const formatSOL = (lamports: number) => {
   return (lamports / 1000000000).toFixed(2);
@@ -151,39 +148,39 @@ const formatDate = (timestamp: number) => {
 // };
 
 export default function LandMarketplace() {
-    const { publicKey } = useWallet();
-    const { initializeLandRegistryHandler, landRegistryAccounts, landTokenAccounts } = useLandTokenizationProgram();
+    // const { publicKey } = useWallet();
+    const { landTokenAccounts } = useLandTokenizationProgram();
     const [searchTerm, setSearchTerm] = useState('');
     const [filterType, setFilterType] = useState('All');
     const [viewMode, setViewMode] = useState('grid');
     const [sortBy, setSortBy] = useState('newest');
 
     // Filter and sort logic
-    const filteredLands = mockLandTokens
-        .filter(land => {
-            const matchesSearch = land.legal_description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                                land.land_type.toLowerCase().includes(searchTerm.toLowerCase());
-            const matchesFilter = filterType === 'All' || land.land_type === filterType;
-            return matchesSearch && matchesFilter && land.is_active;
-        })
-        .sort((a, b) => {
-            switch (sortBy) {
-                case 'newest':
-                return b.created_at.toNumber() - a.created_at.toNumber();
-                case 'oldest':
-                return a.created_at.toNumber() - b.created_at.toNumber();
-                case 'price_high':
-                return b.valuation.toNumber() - a.valuation.toNumber();
-                case 'price_low':
-                return a.valuation.toNumber() - b.valuation.toNumber();
-                case 'area_large':
-                return b.area.toNumber() - a.area.toNumber();
-                case 'area_small':
-                return a.area.toNumber() - b.area.toNumber();
-                default:
-                return 0;
-            }
-        });
+    // const filteredLands = mockLandTokens
+    //     .filter(land => {
+    //         const matchesSearch = land.legal_description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    //                             land.land_type.toLowerCase().includes(searchTerm.toLowerCase());
+    //         const matchesFilter = filterType === 'All' || land.land_type === filterType;
+    //         return matchesSearch && matchesFilter && land.is_active;
+    //     })
+    //     .sort((a, b) => {
+    //         switch (sortBy) {
+    //             case 'newest':
+    //             return b.created_at.toNumber() - a.created_at.toNumber();
+    //             case 'oldest':
+    //             return a.created_at.toNumber() - b.created_at.toNumber();
+    //             case 'price_high':
+    //             return b.valuation.toNumber() - a.valuation.toNumber();
+    //             case 'price_low':
+    //             return a.valuation.toNumber() - b.valuation.toNumber();
+    //             case 'area_large':
+    //             return b.area.toNumber() - a.area.toNumber();
+    //             case 'area_small':
+    //             return a.area.toNumber() - b.area.toNumber();
+    //             default:
+    //             return 0;
+    //         }
+    //     });
 
     const landTypes = ['All', 'Residential', 'Commercial', 'Industrial', 'Agricultural', 'Forest', 'Water', 'Other'];
 

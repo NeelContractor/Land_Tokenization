@@ -614,7 +614,7 @@
       ],
       "accounts": [
         {
-          "name": "authority",
+          "name": "owner",
           "signer": true
         },
         {

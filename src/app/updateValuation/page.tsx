@@ -22,7 +22,6 @@ import {
   Calendar,
   FileText,
   Eye,
-  History,
   Info,
   Shield
 } from "lucide-react";
@@ -62,6 +61,7 @@ export default function UpdateValuation() {
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [selectedLandToken, setSelectedLandToken] = useState<any>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [showValuationTips, setShowValuationTips] = useState(false);
@@ -88,7 +88,7 @@ export default function UpdateValuation() {
     );
   }, [allLandTokens, searchQuery]);
 
-  // Get land type info
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const getLandTypeInfo = (landType: any) => {
     const typeKey = Object.keys(landType)[0];
     return landTypeOptions.find(option => option.key === typeKey) || landTypeOptions[6];
@@ -135,6 +135,7 @@ export default function UpdateValuation() {
     }
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleLandTokenSelect = (token: any) => {
     setSelectedLandToken(token);
     handleInputChange('landId', token.account.landId.toString());
@@ -153,7 +154,7 @@ export default function UpdateValuation() {
       await updateValuationHandler.mutateAsync({
         landId: new BN(formData.landId),
         newValuation: valuationInLamports,
-        authorityPubKey: publicKey
+        ownerPubKey: publicKey
       });
       
       // Reset form after successful update
@@ -486,7 +487,7 @@ export default function UpdateValuation() {
                     <div>
                       <h4 className="text-sm font-medium text-yellow-800">Authority Action</h4>
                       <p className="text-sm text-yellow-700 mt-1">
-                        This will permanently update the land token's valuation. Ensure the new value is accurate and justified.
+                        This will permanently update the land token&apos;s valuation. Ensure the new value is accurate and justified.
                       </p>
                     </div>
                   </div>

@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useWallet } from '@solana/wallet-adapter-react'
-import { PublicKey, Keypair, LAMPORTS_PER_SOL } from '@solana/web3.js'
+import { PublicKey, LAMPORTS_PER_SOL } from '@solana/web3.js'
 import BN from 'bn.js'
 import { useLandTokenizationProgram, useLandRegistry, useLandTokenById } from './land-data-access'
 import { WalletButton } from '../solana/solana-provider'
@@ -12,14 +12,14 @@ import { Textarea } from '../ui/textarea'
 import { Label } from '../ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
 
-type LandType = 
-  { residential: {} } |
-  { commercial: {} } |
-  { industrial: {} } |
-  { agricultural: {} } |
-  { forest: {} } |
-  { water: {} } |
-  { other: {} };
+export type LandType =
+  | { residential: {} /* eslint-disable-line @typescript-eslint/no-empty-object-type */ }
+  | { commercial: {} /* eslint-disable-line @typescript-eslint/no-empty-object-type */ }
+  | { industrial: {} /* eslint-disable-line @typescript-eslint/no-empty-object-type */ }
+  | { agricultural: {} /* eslint-disable-line @typescript-eslint/no-empty-object-type */ }
+  | { forest: {} /* eslint-disable-line @typescript-eslint/no-empty-object-type */ }
+  | { water: {} /* eslint-disable-line @typescript-eslint/no-empty-object-type */ }
+  | { other: {} /* eslint-disable-line @typescript-eslint/no-empty-object-type */ };
 
 interface CoordinatePoint {
   lat: number
@@ -35,8 +35,6 @@ interface LandCoordinates {
 export default function LandTokenization() {
   const { publicKey, connected } = useWallet()
   const {
-    program,
-    landRegistryAccounts,
     landTokenAccounts,
     initializeLandRegistryHandler,
     tokenizeLandHandler,
@@ -128,8 +126,6 @@ export default function LandTokenization() {
       // const ownerPubKey = tokenizeForm.ownerAddress ? 
       //   new PublicKey(tokenizeForm.ownerAddress) : publicKey
 
-      const ownerKeypair = Keypair.generate();
-
       await tokenizeLandHandler.mutateAsync({
         landId: new BN(tokenizeForm.landId),
         coordinates,
@@ -140,8 +136,7 @@ export default function LandTokenization() {
         metadataUri: tokenizeForm.metadataUri,
         tokenName: tokenizeForm.tokenName,
         tokenSymbol: tokenizeForm.tokenSymbol,
-        ownerKeypair: ownerKeypair,
-        payerPubkey: publicKey // In practice, this should be handled by wallet
+        ownerPubKey: publicKey,
       })
 
       // Reset form
@@ -189,7 +184,7 @@ export default function LandTokenization() {
       await updateValuationHandler.mutateAsync({
         landId: new BN(valuationForm.landId),
         newValuation: new BN(parseFloat(valuationForm.newValuation) * LAMPORTS_PER_SOL),
-        authorityPubKey: publicKey
+        ownerPubKey: publicKey
       })
 
       setValuationForm({ landId: '', newValuation: '' })
@@ -317,7 +312,7 @@ export default function LandTokenization() {
             ].map((tab) => (
               <Button
                 key={tab.key}
-                onClick={() => setActiveTab(tab.key as any)}
+                onClick={() => setActiveTab(tab.key as any)} // eslint-disable-line @typescript-eslint/no-explicit-any
                 className={`px-6 py-4 text-sm font-medium border-b-2 ${
                   activeTab === tab.key
                     ? 'border-blue-500 text-blue-600'

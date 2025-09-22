@@ -5,7 +5,6 @@ import { WalletButton } from "@/components/solana/solana-provider"
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectItem, SelectContent, SelectValue, SelectTrigger } from "@/components/ui/select";
-import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useWallet } from "@solana/wallet-adapter-react"
 import { 
   Calendar, 
@@ -24,8 +23,6 @@ import {
   Waves,
   Home,
   MoreHorizontal,
-  Eye,
-  ShoppingCart,
   Loader2
 } from "lucide-react";
 import Link from "next/link";
@@ -60,6 +57,7 @@ const formatArea = (area: number) => {
 //   { key: 'water', label: 'Water', icon: Waves, color: 'bg-cyan-100 text-cyan-800' },
 //   { key: 'other', label: 'Other', icon: MoreHorizontal, color: 'bg-orange-100 text-orange-800' }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const getLandTypeIcon = (landType: any) => {
   // Since landType is an object with one property, we need to check the key
   const typeKey = Object.keys(landType)[0];
@@ -74,7 +72,7 @@ const getLandTypeIcon = (landType: any) => {
     default: return <MapPin className="w-6 h-6 text-orange-800" />;
   }
 };
-
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const getLandTypeColor = (landType: any) => {
   const typeKey = Object.keys(landType)[0];
   
@@ -88,15 +86,15 @@ const getLandTypeColor = (landType: any) => {
     default: return 'bg-orange-100 text-orange-800';
   }
 };
-
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const getLandTypeName = (landType: any) => {
   const typeKey = Object.keys(landType)[0];
   return typeKey.charAt(0).toUpperCase() + typeKey.slice(1);
 };
 
 export default function Page() {
-  const { connected, publicKey } = useWallet();
-  const { initializeLandRegistryHandler, landRegistryAccounts, landTokenAccounts } = useLandTokenizationProgram();
+  const { connected } = useWallet();
+  const { landRegistryAccounts, landTokenAccounts } = useLandTokenizationProgram();
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState('All');
   const [viewMode, setViewMode] = useState('grid');
@@ -434,7 +432,7 @@ export default function Page() {
                     </p>
                   </div>
 
-                  <div className="flex gap-2">
+                  {/* <div className="flex gap-2">
                     <Button className="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2 group">
                       <Eye className="w-4 h-4 group-hover:scale-110 transition-transform" />
                       View Details
@@ -443,7 +441,7 @@ export default function Page() {
                       <ShoppingCart className="w-4 h-4" />
                       Make Offer
                     </Button>
-                  </div>
+                  </div> */}
                 </div>
               </div>
             ))}

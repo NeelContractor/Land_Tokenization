@@ -12,14 +12,14 @@ import { toast } from 'sonner'
 import BN from 'bn.js'
 import { ASSOCIATED_TOKEN_PROGRAM_ID, getAssociatedTokenAddress, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 
-export type LandType = 
-  | { residential: {} }
-  | { commercial: {} }
-  | { industrial: {} }
-  | { agricultural: {} }
-  | { forest: {} }
-  | { water: {} }
-  | { other: {} };
+export type LandType =
+  | { residential: {} /* eslint-disable-line @typescript-eslint/no-empty-object-type */ }
+  | { commercial: {} /* eslint-disable-line @typescript-eslint/no-empty-object-type */ }
+  | { industrial: {} /* eslint-disable-line @typescript-eslint/no-empty-object-type */ }
+  | { agricultural: {} /* eslint-disable-line @typescript-eslint/no-empty-object-type */ }
+  | { forest: {} /* eslint-disable-line @typescript-eslint/no-empty-object-type */ }
+  | { water: {} /* eslint-disable-line @typescript-eslint/no-empty-object-type */ }
+  | { other: {} /* eslint-disable-line @typescript-eslint/no-empty-object-type */ };
 
 export interface CoordinatePoint {
   lat: number,
@@ -59,7 +59,7 @@ interface TransferLandArgs {
 interface UpdateValuationArgs {
   landId: BN,
   newValuation: BN,
-  authorityPubKey: PublicKey,
+  ownerPubKey: PublicKey,
 }
 
 interface DeactivateLandArgs {
@@ -257,7 +257,7 @@ export function useLandTokenizationProgram() {
 
   const updateValuationHandler = useMutation<string, Error, UpdateValuationArgs>({
     mutationKey: ['updateValuation', 'update', { cluster }],
-    mutationFn: async ({ landId, newValuation, authorityPubKey }) => {
+    mutationFn: async ({ landId, newValuation, ownerPubKey }) => {
       const [landRegistryPda] = PublicKey.findProgramAddressSync(
         [Buffer.from("land_registry")],
         program.programId
@@ -272,7 +272,7 @@ export function useLandTokenizationProgram() {
       return await program.methods
         .updateValuation(landId, newValuation)
         .accountsStrict({
-          authority: authorityPubKey,
+          owner: ownerPubKey,
           landToken: landTokenPda,
           landRegistry: landRegistryPda,
         })
@@ -331,8 +331,8 @@ export function useLandTokenizationProgram() {
 
 export function useLandTokenizationProgramAccount({ account }: { account: PublicKey }) {
   const { cluster } = useCluster()
-  const transactionToast = useTransactionToast()
-  const { program, landTokenAccounts, landRegistryAccounts } = useLandTokenizationProgram()
+  // const transactionToast = useTransactionToast()
+  const { program } = useLandTokenizationProgram()
 
   const landTokenQuery = useQuery({
     queryKey: ['landToken', 'fetch', { cluster, account }],

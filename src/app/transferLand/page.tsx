@@ -1,6 +1,6 @@
 "use client"
 
-import { useLandTokenizationProgram, useLandTokenById } from "@/components/land_tokenization/land-data-access";
+import { useLandTokenizationProgram } from "@/components/land_tokenization/land-data-access";
 import { WalletButton } from "@/components/solana/solana-provider";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { 
@@ -8,8 +8,6 @@ import {
   Search, 
   MapPin, 
   User, 
-  Eye, 
-  EyeOff, 
   AlertCircle, 
   CheckCircle, 
   Loader2, 
@@ -60,7 +58,8 @@ export default function TransferLand() {
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showPrivateKey, setShowPrivateKey] = useState(false);
+  // const [showPrivateKey, setShowPrivateKey] = useState(false);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [selectedLandToken, setSelectedLandToken] = useState<any>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedAddress, setCopiedAddress] = useState('');
@@ -82,7 +81,7 @@ export default function TransferLand() {
     );
   }, [ownedLandTokens, searchQuery]);
 
-  // Get land type info
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const getLandTypeInfo = (landType: any) => {
     const typeKey = Object.keys(landType)[0];
     return landTypeOptions.find(option => option.key === typeKey) || landTypeOptions[6];
@@ -127,6 +126,7 @@ export default function TransferLand() {
     }
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleLandTokenSelect = (token: any) => {
     setSelectedLandToken(token);
     handleInputChange('landId', token.account.landId.toString());
@@ -446,7 +446,7 @@ export default function TransferLand() {
             <div className="mt-6 bg-blue-50 rounded-xl p-4 border border-blue-200">
               <h4 className="font-medium text-blue-900 mb-2">Need Help?</h4>
               <div className="text-sm text-blue-700 space-y-2">
-                <p>• Double-check the recipient's Solana address</p>
+                <p>• Double-check the recipient&apos;s Solana address</p>
                 <p>• Transfers are permanent and cannot be undone</p>
                 <p>• The recipient will become the new owner</p>
                 <p>• Transaction fees apply for the transfer</p>

@@ -90,7 +90,7 @@ export default function HomePage() {
       setActiveFeature((prev) => (prev + 1) % features.length);
     }, 3000);
     return () => clearInterval(interval);
-  }, []);
+  }, [features.length]);
 
   if (!mounted) return null;
 

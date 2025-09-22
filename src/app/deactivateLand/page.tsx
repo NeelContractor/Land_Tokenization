@@ -7,7 +7,6 @@ import {
   XCircle, 
   Search, 
   MapPin, 
-  User, 
   AlertTriangle, 
   CheckCircle, 
   Loader2, 
@@ -22,9 +21,6 @@ import {
   Calendar,
   DollarSign,
   FileText,
-  Eye,
-  EyeOff,
-  Shield,
   Info
 } from "lucide-react";
 import { useState, useMemo } from "react";
@@ -62,6 +58,7 @@ export default function DeactivateLand() {
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [selectedLandToken, setSelectedLandToken] = useState<any>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [showConfirmation, setShowConfirmation] = useState(false);
@@ -84,7 +81,7 @@ export default function DeactivateLand() {
     );
   }, [ownedLandTokens, searchQuery]);
 
-  // Get land type info
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const getLandTypeInfo = (landType: any) => {
     const typeKey = Object.keys(landType)[0];
     return landTypeOptions.find(option => option.key === typeKey) || landTypeOptions[6];
@@ -129,7 +126,7 @@ export default function DeactivateLand() {
       }));
     }
   };
-
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleLandTokenSelect = (token: any) => {
     setSelectedLandToken(token);
     handleInputChange('landId', token.account.landId.toString());
@@ -235,7 +232,7 @@ export default function DeactivateLand() {
                         <h4 className="text-sm font-medium text-red-800">Permanent Action Warning</h4>
                         <p className="text-sm text-red-700 mt-1">
                           Deactivating a land token is irreversible and will remove it from active trading. 
-                          Only proceed if you're certain about this decision.
+                          Only proceed if you&apos;re certain about this decision.
                         </p>
                       </div>
                     </div>
@@ -497,7 +494,7 @@ export default function DeactivateLand() {
                 {/* Confirmation Input */}
                 <div className="mb-6">
                   <Label className="block text-sm font-medium text-gray-700 mb-2">
-                    Type <span className="font-bold text-red-600">"DEACTIVATE"</span> to confirm
+                    Type <span className="font-bold text-red-600">&apos;DEACTIVATE&apos;</span> to confirm
                   </Label>
                   <Input
                     type="text"

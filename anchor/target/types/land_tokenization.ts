@@ -620,7 +620,7 @@ export type LandTokenization = {
       ],
       "accounts": [
         {
-          "name": "authority",
+          "name": "owner",
           "signer": true
         },
         {

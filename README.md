@@ -1,3 +1,4 @@
 # Land Tokenization
 
-- still correct the contract and data access handler
+## Things left to add
+- make offer/ buyer/seller talking to owner of the land

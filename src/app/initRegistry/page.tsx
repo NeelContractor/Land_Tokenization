@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 const ADMIN_PUBKEY = new PublicKey("GToMxgF4JcNn8dmNiHt2JrrvLaW6S1zSPoL2W8K2Wkmi");
 
 export default function InitRegistry() {
-    const { connected, publicKey } = useWallet();
+    const { publicKey } = useWallet();
     const { initializeLandRegistryHandler } = useLandTokenizationProgram();
     const router = useRouter();
 

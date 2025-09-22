@@ -5,7 +5,6 @@ import { WalletButton } from "@/components/solana/solana-provider";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { 
   MapPin, 
-  Upload, 
   DollarSign, 
   FileText, 
   Home, 
@@ -16,7 +15,6 @@ import {
   Waves, 
   MoreHorizontal,
   Plus,
-  Minus,
   Info,
   CheckCircle,
   AlertCircle,
@@ -193,7 +191,7 @@ export default function TokenizeLand() {
         return {
           ...prev,
           [parent]: {
-            ...prev[parent as keyof FormData] as any,
+            ...prev[parent as keyof FormData] as any, // eslint-disable-line @typescript-eslint/no-explicit-any
             [child]: value
           }
         };
@@ -305,8 +303,9 @@ export default function TokenizeLand() {
         metadataUri: formData.metadataUri,
         tokenName: formData.tokenName,
         tokenSymbol: formData.tokenSymbol,
-        ownerKeypair: ownerKeypair,
-        payerPubkey: publicKey
+        // ownerKeypair: ownerKeypair,
+        // payerPubkey: publicKey,
+        ownerPubKey: publicKey
       });
       
       // Reset form after successful submission

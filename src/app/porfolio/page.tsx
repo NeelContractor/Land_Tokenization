@@ -10,7 +10,6 @@ import {
   Calendar, 
   Coins, 
   MapPin, 
-  User,
   TrendingUp,
   Building,
   Sprout,
@@ -21,14 +20,11 @@ import {
   PieChart,
   BarChart3,
   Eye,
-  Edit3,
-  Trash2,
   Plus,
   Wallet,
   Activity,
   DollarSign,
   ArrowUpRight,
-  ArrowDownRight,
   Loader2,
   ShoppingCart,
   Settings,
@@ -62,6 +58,7 @@ const formatArea = (area: number) => {
   return `${area} m²`;
 };
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const getLandTypeIcon = (landType: any) => {
   const typeKey = Object.keys(landType)[0];
   
@@ -76,6 +73,7 @@ const getLandTypeIcon = (landType: any) => {
   }
 };
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const getLandTypeColor = (landType: any) => {
   const typeKey = Object.keys(landType)[0];
   
@@ -90,6 +88,7 @@ const getLandTypeColor = (landType: any) => {
   }
 };
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const getLandTypeName = (landType: any) => {
   const typeKey = Object.keys(landType)[0];
   return typeKey.charAt(0).toUpperCase() + typeKey.slice(1);
